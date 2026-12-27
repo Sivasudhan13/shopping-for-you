@@ -23,6 +23,7 @@ app.use(
       if (!origin) return callback(null, true);
       if (
         allowedOrigins.includes(origin) ||
+        /^https:\/\/shopping-for-you[a-z0-9-]*\.vercel\.app$/.test(origin) ||
         (process.env.NODE_ENV !== 'production' &&
           /^http:\/\/(localhost|127\.0\.0\.1):517\d$/.test(origin))
       ) {

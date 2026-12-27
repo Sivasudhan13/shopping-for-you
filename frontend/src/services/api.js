@@ -19,7 +19,17 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const ct = response.headers?.['content-type'] || '';
+    if (ct.includes('text/html')) {
+      return Promise.reject(
+        new Error(
+          'Backend API URL not configured (VITE_API_URL). Set VITE_API_URL in Vercel Environment Variables.'
+        )
+      );
+    }
+    return response;
+  },
   (error) => {
     const message =
       error.response?.data?.message ||
