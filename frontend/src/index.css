@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #EC4899;
+  --color-primary-dark: #DB2777;
+  --color-primary-contrast: #FFFFFF;
+  --color-secondary: #F9A8D4;
+  --color-secondary-soft: #FCE7F3;
+  --color-bg: #FFF7FB;
+  --color-surface: #FFFFFF;
+  --color-text: #1F1623;
+  --color-text-muted: #6B5B6E;
+  --color-border: #F3E1EC;
+  --card-radius: 1rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', system-ui, sans-serif;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

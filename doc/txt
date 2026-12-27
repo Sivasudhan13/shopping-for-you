@@ -1,0 +1,649 @@
+# PROJECT: SHOPPING FOR YOU – COMPLETE E-COMMERCE WEBSITE
+
+Act as a senior UI/UX designer, creative frontend developer, MERN stack developer, and e-commerce architect.
+
+Build a complete, modern, premium-looking, fully responsive e-commerce website for an Indian shopping brand called **SHOPPING FOR YOU**.
+
+The brand has an Instagram community of approximately 813K+ followers (provided business information). The website should convert Instagram visitors into actual customers.
+
+The website must look attractive, creative, fashionable, modern, colorful, trustworthy, and easy to use.
+
+## 1. TECHNOLOGY STACK
+
+Frontend:
+- React.js
+- Vite
+- React Router DOM
+- Tailwind CSS
+- Framer Motion
+- Lucide React Icons
+- Axios
+- React Context API or Zustand
+
+Backend:
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- bcrypt
+
+Other Integrations:
+- Cloudinary for product images and videos.
+- Razorpay for Indian online payments.
+- WhatsApp integration for customer support.
+- Instagram Embed/API integration for Instagram content.
+- Shipping integration should be modular and configurable.
+
+Use reusable components and a clean project structure.
+
+## 2. BRAND IDENTITY
+
+Brand Name: SHOPPING FOR YOU
+
+Tagline:
+"Your Style, Your Choice!"
+
+Alternative tagline:
+"Watch It. Love It. Shop It."
+
+Brand Category:
+- Fashion Accessories
+- Jewellery
+- Cosmetics
+- Beauty Products
+- Perfumes
+- Gifts
+- Watches
+- Lifestyle Products
+
+Instagram:
+@shopping_for_you_001
+
+Instagram Followers:
+813K+ (business-provided figure; make this configurable).
+
+Use the brand name consistently throughout the website.
+
+Do not invent business claims, ratings, reviews, addresses, stock levels, or product prices.
+
+## 3. MULTIPLE COLOUR THEMES – IMPORTANT
+
+Create a fully functional Theme Customization System.
+
+The default theme should be PINK & WHITE.
+
+Provide these selectable themes:
+
+1. Pink Blossom
+   - Primary: #EC4899
+   - Secondary: #F9A8D4
+   - Background: #FFF7FB
+   - Surface: #FFFFFF
+
+2. Lavender Dream
+   - Primary: #8B5CF6
+   - Secondary: #C4B5FD
+   - Background: #FAF7FF
+   - Surface: #FFFFFF
+
+3. Peach Glow
+   - Primary: #F97316
+   - Secondary: #FDBA74
+   - Background: #FFF8F1
+   - Surface: #FFFFFF
+
+4. Mint Fresh
+   - Primary: #10B981
+   - Secondary: #6EE7B7
+   - Background: #F0FDF8
+   - Surface: #FFFFFF
+
+5. Sky Blue
+   - Primary: #0EA5E9
+   - Secondary: #7DD3FC
+   - Background: #F0F9FF
+   - Surface: #FFFFFF
+
+6. Royal Purple
+   - Primary: #7C3AED
+   - Secondary: #A78BFA
+   - Background: #F5F3FF
+   - Surface: #FFFFFF
+
+7. Cherry Red
+   - Primary: #E11D48
+   - Secondary: #FDA4AF
+   - Background: #FFF1F2
+   - Surface: #FFFFFF
+
+8. Elegant Black
+   - Primary: #171717
+   - Secondary: #737373
+   - Background: #FAFAFA
+   - Surface: #FFFFFF
+
+9. Golden Luxury
+   - Primary: #B8860B
+   - Secondary: #E9C46A
+   - Background: #FFFCF2
+   - Surface: #FFFFFF
+
+10. Ocean Teal
+    - Primary: #0F766E
+    - Secondary: #5EEAD4
+    - Background: #F0FDFA
+    - Surface: #FFFFFF
+
+THEME REQUIREMENTS:
+- Add a theme selector in the header or settings.
+- Display themes as attractive colour swatches.
+- Show theme names and active selection.
+- Update the entire website instantly when a theme is selected.
+- Use CSS variables for theme management.
+- Persist the selected theme in localStorage.
+- Ensure text readability and accessible contrast.
+- Theme selection must work across all pages.
+- Do not create ten separate websites; use one reusable theme system.
+
+## 4. WEBSITE HEADER
+
+Create a premium responsive navigation header.
+
+Include:
+- Brand Logo.
+- Home.
+- Shop.
+- Categories.
+- New Arrivals.
+- Trending Reels.
+- Offers.
+- Search.
+- Wishlist.
+- User Account.
+- Shopping Cart.
+- Theme Selector.
+
+Desktop:
+- Clean horizontal navigation.
+- Sticky header.
+- Attractive hover effects.
+
+Mobile:
+- Compact header.
+- Hamburger menu.
+- Search icon.
+- Wishlist icon.
+- Cart icon.
+- Easy navigation.
+
+## 5. HOMEPAGE
+
+Create an attractive homepage with these sections.
+
+### A. Announcement Bar
+Examples:
+- Welcome to Shopping For You!
+- Discover New Arrivals.
+- Special Shopping Offers.
+
+Only show shipping or discount claims when configured by the business.
+
+### B. Hero Banner
+
+Main heading:
+"Your Style, Your Choice!"
+
+Subheading:
+"Discover trendy collections and everyday favourites."
+
+Buttons:
+- SHOP NOW
+- EXPLORE COLLECTION
+
+Create an attractive hero image with fashion accessories, jewellery, cosmetics, and lifestyle products.
+
+Include smooth animations and responsive layouts.
+
+### C. Instagram Community Section
+
+Display:
+"813K+ Instagram Family"
+
+Show Instagram handle:
+@shopping_for_you_001
+
+Add a Follow Us on Instagram button.
+
+Do not display fake live follower counts. Make the displayed number configurable.
+
+### D. Shop by Category
+
+Create attractive category cards for:
+
+- Earrings & Jhumkas
+- Jewellery
+- Hair Accessories
+- Cosmetics
+- Beauty Products
+- Perfumes
+- Watches
+- Bags
+- Gifts
+- Toys
+- Lifestyle Accessories
+
+Each category should have an image, title, and clickable navigation.
+
+### E. Trending Products
+
+Create product cards with:
+- Product Image.
+- Product Name.
+- Price.
+- Original Price.
+- Discount Badge (only when valid).
+- Wishlist Button.
+- Add to Cart Button.
+- Quick View.
+- Product Availability.
+
+### F. New Arrivals
+
+Show newly added products with a beautiful carousel or responsive grid.
+
+### G. Best Sellers
+
+Display products based on actual sales data.
+
+### H. Special Collections
+
+Create sections such as:
+- Under ₹49
+- Under ₹99
+- Under ₹199
+- Under ₹299
+- Trending Jewellery
+- Everyday Beauty Essentials
+- Gift Collections
+
+Use actual configured product prices.
+
+### I. Instagram Reels Shopping
+
+This is one of the most important features.
+
+Create a visually attractive vertical video gallery.
+
+Each reel card should support:
+- Instagram Reel URL or authorized video URL.
+- Video thumbnail.
+- Product name.
+- Product price.
+- Shop This Product button.
+- View Reel button.
+
+Allow Admin to connect a reel to one or multiple products.
+
+Use official Instagram embedding or authorized Instagram API access where available.
+
+Do not scrape Instagram or download content without permission.
+
+### J. Customer Testimonials
+
+Create a review section.
+
+Only display real customer reviews submitted or approved by Admin.
+
+### K. Newsletter
+
+Create an email subscription section.
+
+### L. Footer
+
+Include:
+- About Us.
+- Contact Us.
+- Shop Categories.
+- Privacy Policy.
+- Terms & Conditions.
+- Shipping Policy.
+- Return & Refund Policy.
+- Instagram.
+- WhatsApp.
+- Social Media Links.
+
+## 6. SHOP PAGE
+
+Build a complete shopping catalogue.
+
+Features:
+- Product Grid.
+- Search Products.
+- Category Filters.
+- Price Range Filter.
+- Sort by Price.
+- Sort by Newest.
+- Sort by Popularity.
+- Sort by Best Selling.
+- Availability Filter.
+- Pagination or Load More.
+- Responsive Product Cards.
+
+## 7. PRODUCT DETAILS PAGE
+
+Each product page must contain:
+
+- Multiple Product Images.
+- Product Video (optional).
+- Product Name.
+- Product Description.
+- Price.
+- Available Variants.
+- Colour Selection.
+- Quantity Selector.
+- Stock Availability.
+- Add to Cart.
+- Buy Now.
+- Wishlist.
+- Delivery Pincode Checker.
+- Product Specifications.
+- Customer Reviews.
+- Related Products.
+
+## 8. SHOPPING CART
+
+Implement:
+- Add to Cart.
+- Remove Product.
+- Update Quantity.
+- Price Calculation.
+- Discount Calculation.
+- Delivery Charges.
+- Cart Summary.
+- Proceed to Checkout.
+
+Persist the cart for logged-in users and provide a suitable guest cart experience.
+
+## 9. CHECKOUT
+
+Create a clean multi-step checkout experience.
+
+Step 1: Customer Details.
+
+Step 2: Delivery Address.
+
+Step 3: Shipping Method.
+
+Step 4: Payment Method.
+
+Step 5: Order Confirmation.
+
+Payment options:
+- Razorpay.
+- UPI through supported payment gateway.
+- Cards.
+- Net Banking.
+- Cash on Delivery (if enabled by Admin).
+
+Never store card information directly.
+
+Verify payments securely on the backend.
+
+## 10. USER AUTHENTICATION
+
+Create:
+- Register.
+- Login.
+- Logout.
+- Forgot Password.
+- Reset Password.
+- User Profile.
+- Address Management.
+- Order History.
+- Wishlist.
+
+Use secure JWT authentication and hashed passwords.
+
+## 11. ADMIN DASHBOARD
+
+Create a professional Admin Panel.
+
+Dashboard Statistics:
+- Total Orders.
+- Total Revenue.
+- Total Products.
+- Total Customers.
+- Pending Orders.
+- Completed Orders.
+- Low Stock Products.
+
+Product Management:
+- Add Product.
+- Edit Product.
+- Delete Product.
+- Upload Multiple Images.
+- Upload Product Videos.
+- Manage Price.
+- Manage Discount.
+- Manage Stock.
+- Manage Variants.
+- Assign Categories.
+
+Order Management:
+- View Orders.
+- Update Order Status.
+- Payment Status.
+- Customer Details.
+- Shipping Details.
+- Order Tracking.
+
+Instagram Reel Management:
+- Add Reel URL.
+- Upload Authorized Video.
+- Add Thumbnail.
+- Connect Products.
+- Publish or Unpublish Reel.
+
+Additional Admin Features:
+- Category Management.
+- Banner Management.
+- Coupon Management.
+- Customer Review Management.
+- Newsletter Management.
+- Sales Reports.
+- Theme Settings.
+- Store Information Settings.
+
+Restrict Admin routes using server-side role-based authorization.
+
+## 12. SEARCH EXPERIENCE
+
+Create an attractive search system.
+
+Features:
+- Live Product Search.
+- Search Suggestions.
+- Recent Searches.
+- Popular Searches.
+- Search by Category.
+- Search by Price.
+
+## 13. WHATSAPP INTEGRATION
+
+Add a floating WhatsApp support button.
+
+Allow customers to:
+- Ask about products.
+- Ask about availability.
+- Ask about orders.
+
+Use configurable WhatsApp Business contact details.
+
+## 14. UI/UX DESIGN REQUIREMENTS
+
+The website should look like a professionally designed fashion e-commerce brand.
+
+Design principles:
+- Modern and clean.
+- Premium visual appearance.
+- Soft rounded corners.
+- Beautiful product photography.
+- Attractive typography.
+- Consistent spacing.
+- Smooth transitions.
+- Subtle animations.
+- Responsive product grids.
+- Accessible forms and buttons.
+
+Use a consistent design system.
+
+Avoid clutter, excessive gradients, and unnecessary animations.
+
+## 15. RESPONSIVE DESIGN
+
+The website must work perfectly on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Android Mobile.
+- iPhone.
+
+Use mobile-first responsive design.
+
+Ensure:
+- No horizontal scrolling.
+- Proper image scaling.
+- Readable typography.
+- Mobile-friendly navigation.
+- Easy shopping interactions.
+
+## 16. DATABASE MODELS
+
+Create MongoDB models for:
+
+- User.
+- Product.
+- Category.
+- Order.
+- Cart (if persisted server-side).
+- Wishlist.
+- Review.
+- Coupon.
+- Banner.
+- Reel.
+- Newsletter.
+- StoreSettings.
+
+Use proper validation, indexes, and relationships.
+
+## 17. SECURITY
+
+Implement:
+- Password Hashing.
+- JWT Authentication.
+- Role-Based Access Control.
+- Input Validation.
+- API Rate Limiting.
+- Secure Error Handling.
+- Environment Variables.
+- Payment Verification.
+- Protected Admin Routes.
+
+Never expose API secrets or database credentials in frontend code.
+
+## 18. SEO & PERFORMANCE
+
+Implement:
+- SEO-friendly URLs.
+- Page Titles.
+- Meta Descriptions.
+- Open Graph Tags.
+- Sitemap.
+- Robots.txt.
+- Image Optimization.
+- Lazy Loading.
+- Code Splitting.
+- Loading States.
+- Error States.
+- Empty States.
+
+## 19. SAMPLE DATA
+
+Create realistic demo products for development.
+
+Example categories:
+- Earrings.
+- Hair Clips.
+- Lipsticks.
+- Perfumes.
+- Watches.
+- Gifts.
+
+Clearly mark demo products and sample prices.
+
+Do not present sample data as verified real inventory.
+
+## 20. PROJECT STRUCTURE
+
+Organize the code professionally.
+
+Separate:
+- Components.
+- Pages.
+- Layouts.
+- Hooks.
+- Context.
+- Services.
+- API.
+- Models.
+- Controllers.
+- Routes.
+- Middleware.
+- Config.
+- Utilities.
+
+Use reusable components and clean code.
+
+## 21. FINAL EXPECTATIONS
+
+Build the actual working project, not just a static design.
+
+The final website should include:
+- Complete Homepage.
+- Shop Catalogue.
+- Product Details.
+- Search.
+- Wishlist.
+- Cart.
+- Checkout.
+- User Authentication.
+- Instagram Reel Shopping.
+- Admin Dashboard.
+- Theme Customization.
+- Backend APIs.
+- MongoDB Integration.
+
+Do not leave important buttons non-functional.
+
+Do not fake payment success, order confirmation, inventory, customer reviews, or live Instagram data.
+
+Provide:
+1. Complete source code.
+2. Installation instructions.
+3. Environment variable example file.
+4. Database setup instructions.
+5. API documentation.
+6. Admin setup instructions.
+7. Deployment instructions.
+
+IMPORTANT DEVELOPMENT INSTRUCTION:
+
+Start by building a beautiful, fully responsive homepage with the Pink Blossom theme as the default theme.
+
+Implement the complete reusable theme selector with all 10 themes.
+
+After completing the homepage, build the remaining modules one by one while maintaining the same design system.
+
+The finished result must look like a real, premium, production-ready Indian e-commerce website for SHOPPING FOR YOU.
