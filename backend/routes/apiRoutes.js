@@ -97,6 +97,8 @@ router.post('/admin/upload', protect, authorize('admin'), upload.single('file'),
 
 // Analytics, ERP, CRM & Invoices
 router.get('/admin/analytics', protect, authorize('admin'), erpCrmCtrl.getAnalytics);
+router.get('/admin/analytics/wishlist', protect, authorize('admin'), erpCrmCtrl.getWishlistAnalytics);
+router.patch('/admin/products/:id/discount', protect, authorize('admin'), erpCrmCtrl.applyProductDiscount);
 router.get('/admin/crm/customers', protect, authorize('admin'), erpCrmCtrl.getCrmCustomers);
 router.get('/admin/erp/inventory', protect, authorize('admin'), erpCrmCtrl.getErpInventory);
 router.patch('/admin/erp/stock/:id', protect, authorize('admin'), erpCrmCtrl.updateErpStock);

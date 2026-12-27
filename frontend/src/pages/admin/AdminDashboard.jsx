@@ -26,6 +26,7 @@ import {
   Store,
   ShieldCheck,
   PartyPopper,
+  Heart,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
@@ -35,6 +36,7 @@ import api from '../../services/api';
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'wishlist', label: 'Wishlist Demand', icon: Heart },
   { id: 'erp', label: 'ERP Inventory', icon: Boxes },
   { id: 'crm', label: 'CRM Customers', icon: Users },
   { id: 'billing', label: 'Bill / Invoice', icon: Receipt },
@@ -65,6 +67,8 @@ export default function AdminDashboard() {
   const [reviews, setReviews] = useState([]);
   const [subscribers, setSubscribers] = useState([]);
   const [analytics, setAnalytics] = useState(null);
+  const [wishlistAnalytics, setWishlistAnalytics] = useState(null);
+  const [discountInputs, setDiscountInputs] = useState({});
   const [erpData, setErpData] = useState(null);
   const [crmCustomers, setCrmCustomers] = useState([]);
   const [crmMessage, setCrmMessage] = useState(
@@ -131,7 +135,7 @@ export default function AdminDashboard() {
 
   const loadAdminData = useCallback(async () => {
     if (!isAuthenticated || !isAdmin) return;
-    const [s, p, o, r, c, b, rev, news, an, erp, crm, inv] = await Promise.allSettled([
+    const [s, p, o, r, c, b, rev, news, an, erp, crm, inv, wl] = await Promise.allSettled([
       api.get('/admin/stats'),
       api.get('/products?limit=100&includeInactive=true'),
       api.get('/admin/orders'),
@@ -144,6 +148,7 @@ export default function AdminDashboard() {
       api.get('/admin/erp/inventory'),
       api.get('/admin/crm/customers'),
       api.get('/admin/invoices'),
+      api.get('/admin/analytics/wishlist'),
     ]);
     if (s.status === 'fulfilled') setStats(s.value.data.data);
     if (p.status === 'fulfilled') setProducts(p.value.data.data.products || []);
@@ -157,6 +162,7 @@ export default function AdminDashboard() {
     if (erp.status === 'fulfilled') setErpData(erp.value.data.data);
     if (crm.status === 'fulfilled') setCrmCustomers(crm.value.data.data || []);
     if (inv.status === 'fulfilled') setInvoices(inv.value.data.data || []);
+    if (wl.status === 'fulfilled') setWishlistAnalytics(wl.value.data.data);
   }, [isAuthenticated, isAdmin]);
 
   useEffect(() => {
@@ -510,6 +516,161 @@ export default function AdminDashboard() {
         )}
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+      {/* WISHLIST DEMAND & TARGETED DISCOUNTS */}
+      {tab === 'wishlist' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-surface rounded-2xl border border-border p-5 shadow-card">
+              <p className="text-xs text-text-muted">Total Wishlist Saves</p>
+              <p className="font-display text-2xl font-extrabold text-primary-dark mt-1">
+                {wishlistAnalytics?.summary?.totalSaves ?? 0}
+              </p>
+            </div>
+            <div className="bg-surface rounded-2xl border border-border p-5 shadow-card">
+              <p className="text-xs text-text-muted">Wishlisted Products</p>
+              <p className="font-display text-2xl font-extrabold mt-1">
+                {wishlistAnalytics?.summary?.uniqueProducts ?? 0}
+              </p>
+            </div>
+            <div className="bg-surface rounded-2xl border border-border p-5 shadow-card">
+              <p className="text-xs text-text-muted">Wishlisting Customers</p>
+              <p className="font-display text-2xl font-extrabold mt-1">
+                {wishlistAnalytics?.summary?.totalWishlistingUsers ?? 0}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-surface rounded-3xl border border-border p-5 shadow-card space-y-4">
+            <div>
+              <h2 className="font-display text-lg font-bold">
+                Most Wishlisted Products &amp; Instant Discount
+              </h2>
+              <p className="text-xs text-text-muted">
+                See which products customers saved with a heart and apply a targeted discount to convert them into orders.
+              </p>
+            </div>
+
+            {!wishlistAnalytics?.items?.length ? (
+              <p className="text-sm text-text-muted py-4">
+                No customer wishlist saves recorded yet. When logged-in customers heart products, they will appear here ranked by demand.
+              </p>
+            ) : (
+              <div className="divide-y divide-border">
+                {wishlistAnalytics.items.map((item) => {
+                  const maxCount = wishlistAnalytics.items[0]?.wishlistCount || 1;
+                  const barPct = Math.round((item.wishlistCount / maxCount) * 100);
+                  const hasDiscount =
+                    item.originalPrice && Number(item.originalPrice) > Number(item.price);
+                  const inputPct = discountInputs[item._id] ?? '15';
+
+                  return (
+                    <div
+                      key={item._id}
+                      className="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-sm"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-12 h-12 rounded-xl object-cover bg-bg shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <p className="font-bold text-text-main truncate">
+                              {item.name}
+                            </p>
+                            <span className="px-2.5 py-0.5 rounded-full bg-secondary-soft text-primary-dark text-xs font-bold shrink-0 inline-flex items-center gap-1">
+                              <Heart className="w-3 h-3 fill-current" />
+                              {item.wishlistCount}
+                            </span>
+                          </div>
+                          <div className="w-full max-w-xs h-2 rounded-full bg-bg overflow-hidden">
+                            <div
+                              className="h-full bg-primary rounded-full"
+                              style={{ width: `${barPct}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-text-muted">
+                            Price: <span className="font-bold text-text-main">₹{item.price}</span>
+                            {hasDiscount && (
+                              <span className="ml-1.5 line-through">₹{item.originalPrice}</span>
+                            )}
+                            {' • '}Stock: {item.stock} • Sold: {item.soldCount}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[10, 15, 20].map((pct) => (
+                          <button
+                            key={pct}
+                            type="button"
+                            onClick={async () => {
+                              await api.patch(`/admin/products/${item._id}/discount`, {
+                                discountPercent: pct,
+                              });
+                              notify(`Applied ${pct}% discount to ${item.name}!`);
+                              loadAdminData();
+                              refreshStore();
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-bg hover:bg-secondary-soft border border-border text-xs font-bold"
+                          >
+                            -{pct}%
+                          </button>
+                        ))}
+                        <input
+                          type="number"
+                          min={1}
+                          max={90}
+                          value={inputPct}
+                          onChange={(e) =>
+                            setDiscountInputs((prev) => ({
+                              ...prev,
+                              [item._id]: e.target.value,
+                            }))
+                          }
+                          className="w-16 px-2.5 py-1.5 rounded-xl bg-bg border border-border text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await api.patch(`/admin/products/${item._id}/discount`, {
+                              discountPercent: Number(inputPct),
+                            });
+                            notify(`Applied ${inputPct}% discount to ${item.name}!`);
+                            loadAdminData();
+                            refreshStore();
+                          }}
+                          className="px-3.5 py-1.5 rounded-xl bg-primary text-primary-contrast text-xs font-semibold"
+                        >
+                          Apply %
+                        </button>
+                        {hasDiscount && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await api.patch(`/admin/products/${item._id}/discount`, {
+                                removeDiscount: true,
+                              });
+                              notify(`Removed discount on ${item.name}.`);
+                              loadAdminData();
+                              refreshStore();
+                            }}
+                            className="px-3 py-1.5 rounded-xl border border-border text-xs text-rose-600 font-semibold"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ANALYTICS */}
       {tab === 'analytics' && (

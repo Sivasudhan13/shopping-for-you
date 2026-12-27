@@ -2,6 +2,7 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const User = require('../models/User');
 const Invoice = require('../models/Invoice');
+const Wishlist = require('../models/Wishlist');
 
 // --- ANALYTICS ---
 exports.getAnalytics = async (req, res, next) => {
@@ -249,6 +250,99 @@ exports.getPublicInvoice = async (req, res, next) => {
       });
     }
     res.json({ success: true, data: invoice });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// --- WISHLIST ANALYTICS & TARGETED DISCOUNT ---
+exports.getWishlistAnalytics = async (req, res, next) => {
+  try {
+    const [totalWishlistingUsers, aggregated] = await Promise.all([
+      Wishlist.countDocuments({ 'products.0': { $exists: true } }),
+      Wishlist.aggregate([
+        { $unwind: '$products' },
+        { $group: { _id: '$products', wishlistCount: { $sum: 1 } } },
+        { $sort: { wishlistCount: -1 } },
+        {
+          $lookup: {
+            from: 'products',
+            localField: '_id',
+            foreignField: '_id',
+            as: 'product',
+          },
+        },
+        { $unwind: '$product' },
+        {
+          $project: {
+            _id: 1,
+            wishlistCount: 1,
+            name: '$product.name',
+            slug: '$product.slug',
+            image: { $arrayElemAt: ['$product.images', 0] },
+            price: '$product.price',
+            originalPrice: '$product.originalPrice',
+            stock: '$product.stock',
+            soldCount: '$product.soldCount',
+            categoryName: '$product.categoryName',
+          },
+        },
+      ]),
+    ]);
+
+    const totalSaves = aggregated.reduce((sum, item) => sum + item.wishlistCount, 0);
+
+    res.json({
+      success: true,
+      data: {
+        summary: {
+          totalSaves,
+          uniqueProducts: aggregated.length,
+          totalWishlistingUsers,
+        },
+        items: aggregated,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.applyProductDiscount = async (req, res, next) => {
+  try {
+    const { discountPercent, removeDiscount } = req.body;
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found.' });
+    }
+
+    if (removeDiscount) {
+      if (product.originalPrice && product.originalPrice > product.price) {
+        product.price = product.originalPrice;
+      }
+      product.originalPrice = null;
+      await product.save();
+      return res.json({ success: true, data: product });
+    }
+
+    const pct = Number(discountPercent);
+    if (!pct || pct <= 0 || pct >= 95) {
+      return res.status(400).json({
+        success: false,
+        message: 'Discount percentage must be between 1 and 94.',
+      });
+    }
+
+    const basePrice =
+      product.originalPrice && product.originalPrice > product.price
+        ? product.originalPrice
+        : product.price;
+
+    product.originalPrice = basePrice;
+    product.price = Math.max(1, Math.round(basePrice * (1 - pct / 100)));
+    await product.save();
+
+    res.json({ success: true, data: product });
   } catch (err) {
     next(err);
   }
