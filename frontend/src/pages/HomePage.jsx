@@ -66,7 +66,7 @@ function ProductSectionTrack({ items, onQuickView }) {
       {/* Mobile: 4 products (2x2) per horizontal swipe */}
       <div
         style={{ WebkitOverflowScrolling: 'touch' }}
-        className="sm:hidden flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 no-scrollbar touch-pan-x"
+        className="sm:hidden flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 no-scrollbar"
       >
         {mobileChunks.map((chunk, idx) => (
           <div
@@ -87,7 +87,7 @@ function ProductSectionTrack({ items, onQuickView }) {
       {/* Tablet & Desktop: smooth horizontal card scroll */}
       <div
         style={{ WebkitOverflowScrolling: 'touch' }}
-        className="hidden sm:flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar touch-pan-x"
+        className="hidden sm:flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar"
       >
         {items.map((product) => (
           <div
@@ -931,7 +931,7 @@ export default function HomePage() {
             setReelsPaused(false);
             setInteractiveReelKey(null);
           }}
-          className="overflow-x-auto pb-3 no-scrollbar touch-pan-x"
+          className="overflow-x-auto pb-3 no-scrollbar"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <div
