@@ -41,6 +41,50 @@ const PRICE_COLLECTIONS = [
   { label: 'Under ₹299', maxPrice: 299 },
 ];
 
+function ProductSectionTrack({ items, onQuickView }) {
+  if (!items || items.length === 0) return null;
+
+  // Group into chunks of 4 for mobile 2x2 horizontal swipe pages
+  const mobileChunks = [];
+  for (let i = 0; i < items.length; i += 4) {
+    mobileChunks.push(items.slice(i, i + 4));
+  }
+
+  return (
+    <>
+      {/* Mobile: 4 products (2x2) per horizontal swipe */}
+      <div className="sm:hidden flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 no-scrollbar">
+        {mobileChunks.map((chunk, idx) => (
+          <div
+            key={idx}
+            className="w-[90vw] shrink-0 snap-start grid grid-cols-2 gap-2.5"
+          >
+            {chunk.map((product) => (
+              <ProductCard
+                key={product._id}
+                product={product}
+                onQuickView={onQuickView}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+
+      {/* Tablet & Desktop: smooth horizontal card scroll */}
+      <div className="hidden sm:flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar">
+        {items.map((product) => (
+          <div
+            key={product._id}
+            className="w-[230px] md:w-[250px] shrink-0 snap-start"
+          >
+            <ProductCard product={product} onQuickView={onQuickView} />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const sectionReveal = {
   initial: { opacity: 0, y: 22 },
   whileInView: { opacity: 1, y: 0 },
@@ -131,7 +175,8 @@ export default function HomePage() {
   const [activeReel, setActiveReel] = useState(null);
   const [hoveredReelKey, setHoveredReelKey] = useState(null);
   const [recentlyViewed] = useState(() => getRecentlyViewed());
-  const [activeCollectionTab, setActiveCollectionTab] = useState('Under ₹199');
+  const [activeCollectionTab, setActiveCollectionTab] = useState('All');
+  const [collectionMaxPrice, setCollectionMaxPrice] = useState(500);
   const [showCarouselHero, setShowCarouselHero] = useState(
     settings?.heroCarousel?.enabled !== false
   );
@@ -231,27 +276,27 @@ export default function HomePage() {
   }, [products, settings?.dealOfTheDay?.productIds]);
 
   const specialCollectionProducts = useMemo(() => {
+    let list = products;
     if (activeCollectionTab === 'Trending Jewellery') {
-      return products.filter((p) =>
+      list = products.filter((p) =>
         ['earrings-jhumkas', 'jewellery'].includes(p.category)
       );
-    }
-    if (activeCollectionTab === 'Everyday Beauty Essentials') {
-      return products.filter((p) =>
+    } else if (activeCollectionTab === 'Everyday Beauty Essentials') {
+      list = products.filter((p) =>
         ['cosmetics', 'beauty-products', 'perfumes'].includes(p.category)
       );
+    } else if (activeCollectionTab === 'Gift Collections') {
+      list = products.filter((p) => p.category === 'gifts');
+    } else {
+      const priceMatch = PRICE_COLLECTIONS.find(
+        (c) => c.label === activeCollectionTab
+      );
+      if (priceMatch) {
+        list = products.filter((p) => Number(p.price) <= priceMatch.maxPrice);
+      }
     }
-    if (activeCollectionTab === 'Gift Collections') {
-      return products.filter((p) => p.category === 'gifts');
-    }
-    const priceMatch = PRICE_COLLECTIONS.find(
-      (c) => c.label === activeCollectionTab
-    );
-    if (priceMatch) {
-      return products.filter((p) => Number(p.price) <= priceMatch.maxPrice);
-    }
-    return products;
-  }, [products, activeCollectionTab]);
+    return list.filter((p) => Number(p.price) <= Number(collectionMaxPrice));
+  }, [products, activeCollectionTab, collectionMaxPrice]);
 
   const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
@@ -502,54 +547,88 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* QUICK HIGHLIGHTS STRIP (Horizontal Scroll on Mobile) */}
+      {/* QUICK HIGHLIGHTS STRIP (Auto-Scrolling with Edge Fade) */}
       <motion.section
         {...sectionReveal}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4"
       >
-        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 sm:grid sm:grid-cols-4 no-scrollbar pb-2">
-          {[
-            {
-              icon: Sparkles,
-              title: 'Trendy Collections',
-              sub: 'Curated accessories & beauty',
-            },
-            {
-              icon: Instagram,
-              title: `${settings?.instagramFollowers || '813K+'} Community`,
-              sub: settings?.instagramHandle || '@shopping_for_you_001',
-            },
-            {
-              icon: Truck,
-              title: 'Pan-India Shipping',
-              sub: 'Pincode delivery checker',
-            },
-            {
-              icon: ShieldCheck,
-              title: 'Secure Checkout',
-              sub: 'Razorpay UPI, Cards & COD',
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="w-[65vw] sm:w-auto shrink-0 snap-start bg-surface rounded-2xl border border-border p-4 flex items-center gap-3 shadow-card"
-              >
-                <div className="w-10 h-10 rounded-xl bg-secondary-soft text-primary-dark flex items-center justify-center shrink-0">
-                  <Icon strokeWidth={2.2} className="w-5 h-5" />
+        <div
+          className="overflow-hidden py-1"
+          style={{
+            maskImage:
+              'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
+          }}
+        >
+          <motion.div
+            animate={{ x: ['0%', '-50%'] }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+            className="flex gap-3 sm:gap-4 w-max"
+          >
+            {[
+              {
+                icon: Sparkles,
+                title: 'Trendy Collections',
+                sub: 'Curated accessories & beauty',
+              },
+              {
+                icon: Instagram,
+                title: `${settings?.instagramFollowers || '813K+'} Community`,
+                sub: settings?.instagramHandle || '@shopping_for_you_001',
+              },
+              {
+                icon: Truck,
+                title: 'Pan-India Shipping',
+                sub: 'Pincode delivery checker',
+              },
+              {
+                icon: ShieldCheck,
+                title: 'Secure Checkout',
+                sub: 'Razorpay UPI, Cards & COD',
+              },
+              {
+                icon: Sparkles,
+                title: 'Trendy Collections',
+                sub: 'Curated accessories & beauty',
+              },
+              {
+                icon: Instagram,
+                title: `${settings?.instagramFollowers || '813K+'} Community`,
+                sub: settings?.instagramHandle || '@shopping_for_you_001',
+              },
+              {
+                icon: Truck,
+                title: 'Pan-India Shipping',
+                sub: 'Pincode delivery checker',
+              },
+              {
+                icon: ShieldCheck,
+                title: 'Secure Checkout',
+                sub: 'Razorpay UPI, Cards & COD',
+              },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="w-60 sm:w-64 shrink-0 bg-surface rounded-2xl border border-border p-3.5 sm:p-4 flex items-center gap-3 shadow-card"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-secondary-soft text-primary-dark flex items-center justify-center shrink-0">
+                    <Icon strokeWidth={2.2} className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-display font-bold text-xs sm:text-sm text-text-main truncate">
+                      {item.title}
+                    </p>
+                    <p className="text-[11px] text-text-muted truncate">
+                      {item.sub}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-display font-bold text-xs sm:text-sm text-text-main truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-[11px] text-text-muted truncate">
-                    {item.sub}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </motion.div>
         </div>
       </motion.section>
 
@@ -614,17 +693,17 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-3 no-scrollbar">
+        <div className="grid grid-cols-4 gap-2 sm:flex sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:gap-3.5 pb-3 no-scrollbar">
           {categories.map((cat) => (
             <Link
               key={cat.slug}
               to={`/shop?category=${cat.slug}`}
               style={{ borderRadius: 'var(--category-radius, 1rem)' }}
-              className="group w-32 sm:w-40 shrink-0 snap-start bg-surface border border-border p-2.5 text-center hover:border-primary/60 hover:shadow-card transition-all"
+              className="group sm:w-40 sm:shrink-0 sm:snap-start bg-surface border border-border p-1.5 sm:p-2.5 text-center hover:border-primary/60 hover:shadow-card transition-all"
             >
               <div
                 style={{ borderRadius: 'var(--category-radius, 0.75rem)' }}
-                className="aspect-square overflow-hidden bg-bg mb-2.5"
+                className="aspect-square overflow-hidden bg-bg mb-1.5 sm:mb-2.5"
               >
                 <img
                   src={cat.image}
@@ -633,7 +712,7 @@ export default function HomePage() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <p className="font-display font-semibold text-xs sm:text-sm text-text-main group-hover:text-primary-dark transition-colors line-clamp-1">
+              <p className="font-display font-semibold text-[10px] sm:text-sm text-text-main group-hover:text-primary-dark transition-colors line-clamp-1">
                 {cat.name}
               </p>
             </Link>
@@ -672,19 +751,10 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:gap-4 pb-2 no-scrollbar">
-              {dealProducts.slice(0, 4).map((product) => (
-                <div
-                  key={product._id}
-                  className="sm:w-[230px] md:w-[250px] sm:shrink-0 sm:snap-start"
-                >
-                  <ProductCard
-                    product={product}
-                    onQuickView={setQuickViewProduct}
-                  />
-                </div>
-              ))}
-            </div>
+            <ProductSectionTrack
+              items={dealProducts}
+              onQuickView={setQuickViewProduct}
+            />
           </div>
         </motion.section>
       )}
@@ -713,19 +783,10 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:gap-4 pb-3 no-scrollbar">
-          {trendingProducts.slice(0, 4).map((product) => (
-            <div
-              key={product._id}
-              className="sm:w-[230px] md:w-[250px] sm:shrink-0 sm:snap-start"
-            >
-              <ProductCard
-                product={product}
-                onQuickView={setQuickViewProduct}
-              />
-            </div>
-          ))}
-        </div>
+        <ProductSectionTrack
+          items={trendingProducts}
+          onQuickView={setQuickViewProduct}
+        />
       </motion.section>
 
       {/* F. NEW ARRIVALS (Horizontal Scroll) */}
@@ -750,19 +811,10 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:gap-4 pb-3 no-scrollbar">
-          {newArrivals.slice(0, 4).map((product) => (
-            <div
-              key={product._id}
-              className="sm:w-[230px] md:w-[250px] sm:shrink-0 sm:snap-start"
-            >
-              <ProductCard
-                product={product}
-                onQuickView={setQuickViewProduct}
-              />
-            </div>
-          ))}
-        </div>
+        <ProductSectionTrack
+          items={newArrivals}
+          onQuickView={setQuickViewProduct}
+        />
       </motion.section>
 
       {/* H. SPECIAL COLLECTIONS (Horizontal Scroll) */}
@@ -779,49 +831,76 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4">
-          {[
-            'Under ₹49',
-            'Under ₹99',
-            'Under ₹199',
-            'Under ₹299',
-            'Trending Jewellery',
-            'Everyday Beauty Essentials',
-            'Gift Collections',
-          ].map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveCollectionTab(tab)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap border transition-colors ${
-                activeCollectionTab === tab
-                  ? 'bg-primary text-primary-contrast border-primary'
-                  : 'bg-surface text-text-main border-border hover:border-primary/60'
-              }`}
+        <div className="bg-surface rounded-2xl border border-border p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
+          <div className="flex items-center gap-3">
+            <label
+              htmlFor="special-collection-select"
+              className="text-xs font-bold uppercase tracking-wider text-text-muted shrink-0"
             >
-              {tab}
-            </button>
-          ))}
+              Collection:
+            </label>
+            <select
+              id="special-collection-select"
+              value={activeCollectionTab}
+              onChange={(e) => {
+                const val = e.target.value;
+                setActiveCollectionTab(val);
+                const pm = PRICE_COLLECTIONS.find((c) => c.label === val);
+                if (pm) setCollectionMaxPrice(pm.maxPrice);
+                else if (val === 'All') setCollectionMaxPrice(500);
+              }}
+              className="flex-1 sm:w-56 px-3.5 py-2 rounded-xl bg-bg border border-border text-xs sm:text-sm font-semibold text-text-main focus:outline-none focus:border-primary"
+            >
+              <option value="All">All Special Collections</option>
+              <option value="Under ₹49">Under ₹49</option>
+              <option value="Under ₹99">Under ₹99</option>
+              <option value="Under ₹199">Under ₹199</option>
+              <option value="Under ₹299">Under ₹299</option>
+              <option value="Trending Jewellery">Trending Jewellery</option>
+              <option value="Everyday Beauty Essentials">
+                Everyday Beauty Essentials
+              </option>
+              <option value="Gift Collections">Gift Collections</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3 sm:min-w-[260px]">
+            <label
+              htmlFor="special-price-range"
+              className="text-xs font-bold text-text-muted whitespace-nowrap"
+            >
+              Max Price:{' '}
+              <span className="text-primary-dark font-extrabold">
+                ₹{collectionMaxPrice}
+              </span>
+            </label>
+            <input
+              id="special-price-range"
+              type="range"
+              min={10}
+              max={500}
+              step={10}
+              value={collectionMaxPrice}
+              onChange={(e) => {
+                setCollectionMaxPrice(Number(e.target.value));
+                if (activeCollectionTab.startsWith('Under ')) {
+                  setActiveCollectionTab('All');
+                }
+              }}
+              className="flex-1 accent-primary cursor-pointer"
+            />
+          </div>
         </div>
 
         {specialCollectionProducts.length === 0 ? (
           <div className="rounded-2xl bg-surface border border-border p-8 text-center text-sm text-text-muted">
-            No products currently match &ldquo;{activeCollectionTab}&rdquo;.
+            No products currently match this price range.
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:gap-4 pb-3 no-scrollbar">
-            {specialCollectionProducts.slice(0, 4).map((product) => (
-              <div
-                key={product._id}
-                className="sm:w-[230px] md:w-[250px] sm:shrink-0 sm:snap-start"
-              >
-                <ProductCard
-                  product={product}
-                  onQuickView={setQuickViewProduct}
-                />
-              </div>
-            ))}
-          </div>
+          <ProductSectionTrack
+            items={specialCollectionProducts}
+            onQuickView={setQuickViewProduct}
+          />
         )}
       </motion.section>
 
@@ -995,19 +1074,10 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:gap-4 pb-3 no-scrollbar">
-            {bestSellers.slice(0, 4).map((product) => (
-              <div
-                key={product._id}
-                className="sm:w-[230px] md:w-[250px] sm:shrink-0 sm:snap-start"
-              >
-                <ProductCard
-                  product={product}
-                  onQuickView={setQuickViewProduct}
-                />
-              </div>
-            ))}
-          </div>
+          <ProductSectionTrack
+            items={bestSellers}
+            onQuickView={setQuickViewProduct}
+          />
         </motion.section>
       )}
 
@@ -1027,19 +1097,10 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:gap-4 pb-3 no-scrollbar">
-            {recentlyViewed.slice(0, 4).map((product) => (
-              <div
-                key={product._id}
-                className="sm:w-[230px] md:w-[250px] sm:shrink-0 sm:snap-start"
-              >
-                <ProductCard
-                  product={product}
-                  onQuickView={setQuickViewProduct}
-                />
-              </div>
-            ))}
-          </div>
+          <ProductSectionTrack
+            items={recentlyViewed}
+            onQuickView={setQuickViewProduct}
+          />
         </motion.section>
       )}
 
@@ -1086,25 +1147,39 @@ export default function HomePage() {
             Admin.
           </div>
         ) : (
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar">
-            {reviews.map((rev) => (
-              <div
-                key={rev._id}
-                className="w-[75vw] sm:w-80 shrink-0 snap-start bg-surface rounded-2xl border border-border p-5 shadow-card space-y-3"
-              >
-                <div className="flex items-center gap-1 text-amber-500">
-                  {Array.from({ length: rev.rating || 5 }).map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
+          <div
+            className="overflow-hidden py-2"
+            style={{
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
+            }}
+          >
+            <motion.div
+              animate={{ x: ['0%', '-50%'] }}
+              transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+              className="flex gap-4 w-max"
+            >
+              {[...reviews, ...reviews].map((rev, idx) => (
+                <div
+                  key={`${rev._id}-${idx}`}
+                  className="w-72 sm:w-80 shrink-0 bg-surface rounded-2xl border border-border p-5 shadow-card space-y-3"
+                >
+                  <div className="flex items-center gap-1 text-amber-500">
+                    {Array.from({ length: rev.rating || 5 }).map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-text-main leading-relaxed line-clamp-4">
+                    &ldquo;{rev.comment}&rdquo;
+                  </p>
+                  <p className="text-xs font-semibold text-text-muted">
+                    — {rev.userName || 'Verified Customer'}
+                  </p>
                 </div>
-                <p className="text-sm text-text-main leading-relaxed">
-                  &ldquo;{rev.comment}&rdquo;
-                </p>
-                <p className="text-xs font-semibold text-text-muted">
-                  — {rev.userName || 'Verified Customer'}
-                </p>
-              </div>
-            ))}
+              ))}
+            </motion.div>
           </div>
         )}
       </motion.section>
