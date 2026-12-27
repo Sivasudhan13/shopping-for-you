@@ -103,10 +103,10 @@ function ProductSectionTrack({ items, onQuickView }) {
 }
 
 const sectionReveal = {
-  initial: { opacity: 0, y: 22 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.15 },
-  transition: { duration: 0.45, ease: 'easeOut' },
+  initial: { opacity: 0 },
+  whileInView: { opacity: 1 },
+  viewport: { once: true, amount: 0.05 },
+  transition: { duration: 0.3 },
 };
 
 function AutoPlayCollageSlot({ reel, aspectClass, fallbackIndex }) {
@@ -190,7 +190,7 @@ export default function HomePage() {
 
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [activeReel, setActiveReel] = useState(null);
-  const [hoveredReelKey, setHoveredReelKey] = useState(null);
+  const [interactiveReelKey, setInteractiveReelKey] = useState(null);
   const [recentlyViewed] = useState(() => getRecentlyViewed());
   const [activeCollectionTab, setActiveCollectionTab] = useState('All');
   const [collectionMaxPrice, setCollectionMaxPrice] = useState(500);
@@ -199,7 +199,6 @@ export default function HomePage() {
   );
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [reelsPaused, setReelsPaused] = useState(false);
-  const reelsTrackRef = useRef(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState({
     loading: false,
@@ -242,25 +241,6 @@ export default function HomePage() {
     }, 4500);
     return () => clearInterval(timer);
   }, [showCarouselHero, heroSlides.length]);
-
-  // Continuous horizontal auto-scroll for Reels (pauses on hover/touch)
-  useEffect(() => {
-    const el = reelsTrackRef.current;
-    if (!el || reelsPaused || reels.length === 0) return;
-
-    let rafId;
-    const step = () => {
-      if (el.scrollWidth > el.clientWidth) {
-        el.scrollLeft += 0.6;
-        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2) {
-          el.scrollLeft = 0;
-        }
-      }
-      rafId = requestAnimationFrame(step);
-    };
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [reelsPaused, reels.length]);
 
   const trendingProducts = useMemo(
     () => products.filter((p) => p.isTrending),
@@ -946,42 +926,31 @@ export default function HomePage() {
         </div>
 
         <div
-          ref={reelsTrackRef}
           onMouseEnter={() => setReelsPaused(true)}
-          onMouseLeave={() => setReelsPaused(false)}
-          onTouchStart={() => setReelsPaused(true)}
-          onTouchEnd={() => setReelsPaused(false)}
-          className="flex overflow-x-auto gap-4 pb-3 no-scrollbar"
+          onMouseLeave={() => {
+            setReelsPaused(false);
+            setInteractiveReelKey(null);
+          }}
+          className="overflow-x-auto pb-3 no-scrollbar touch-pan-x"
+          style={{ WebkitOverflowScrolling: 'touch' }}
         >
-          {reels.map((reel, idx) => {
+          <div
+            className="flex gap-4 w-max animate-sfy-marquee"
+            style={{ animationPlayState: reelsPaused ? 'paused' : 'running' }}
+          >
+          {[...reels, ...reels].map((reel, idx) => {
             const cardKey = `${reel._id}-${idx}`;
             const linkedProduct = reel.products?.[0];
             const embedUrl = getInstagramEmbedUrl(reel.reelUrl);
-            const isHovered = hoveredReelKey === cardKey;
+            const isInteractive = interactiveReelKey === cardKey;
 
             return (
-              <motion.div
+              <div
                 key={cardKey}
-                whileHover={{ y: -4 }}
                 style={{ borderRadius: 'var(--card-radius, 1.25rem)' }}
-                onMouseEnter={(e) => {
-                  // Turn off any other playing video before playing this one
-                  document.querySelectorAll('video[data-reel-video]').forEach((v) => {
-                    if (!e.currentTarget.contains(v)) {
-                      v.pause();
-                    }
-                  });
-                  setHoveredReelKey(cardKey);
-                  const vid = e.currentTarget.querySelector('video');
-                  if (vid) vid.play().catch(() => {});
-                }}
-                onMouseLeave={(e) => {
-                  setHoveredReelKey((prev) => (prev === cardKey ? null : prev));
-                  const vid = e.currentTarget.querySelector('video');
-                  if (vid) vid.pause();
-                }}
-                onTouchStart={() => setHoveredReelKey(cardKey)}
-                className="w-[78vw] sm:w-[290px] md:w-[310px] shrink-0 bg-surface border border-border overflow-hidden shadow-card hover:shadow-soft transition-all flex flex-col group"
+                onMouseEnter={() => setInteractiveReelKey(cardKey)}
+                onClick={() => setInteractiveReelKey(cardKey)}
+                className="w-[74vw] sm:w-[270px] md:w-[290px] shrink-0 bg-surface border border-border overflow-hidden shadow-card hover:shadow-soft transition-shadow flex flex-col group"
               >
                 <div className="relative aspect-[9/14] bg-black overflow-hidden">
                   {reel.videoUrl ? (
@@ -994,23 +963,30 @@ export default function HomePage() {
                       playsInline
                       className="w-full h-full object-cover"
                     />
-                  ) : isHovered && embedUrl ? (
-                    <iframe
-                      src={`${embedUrl}?muted=1`}
-                      title={reel.title}
-                      loading="lazy"
-                      sandbox="allow-scripts allow-same-origin allow-presentation"
-                      className="w-full h-full border-0 bg-black"
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
+                  ) : embedUrl ? (
+                    <>
+                      <iframe
+                        src={`${embedUrl}?muted=1`}
+                        title={reel.title}
+                        loading="lazy"
+                        sandbox="allow-scripts allow-same-origin allow-presentation"
+                        className={`w-full h-full border-0 bg-black ${
+                          isInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+                        }`}
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allowFullScreen
+                      />
+                      {!isInteractive && (
+                        <div className="absolute inset-0 bg-transparent" />
+                      )}
+                    </>
                   ) : (
                     <>
                       <img
                         src={reel.thumbnail}
                         alt={reel.title}
                         loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover"
                       />
                       <button
                         type="button"
@@ -1064,9 +1040,10 @@ export default function HomePage() {
                     </a>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
+          </div>
         </div>
       </motion.section>
 
