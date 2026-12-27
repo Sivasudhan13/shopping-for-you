@@ -40,6 +40,7 @@ export const DEFAULT_STORE_SETTINGS = {
     navbarStyle: 'classic',
     cardShape: 'rounded',
     categoryShape: 'rounded',
+    celebration: 'none',
     showDecorativeAnimations: true,
   },
   reviewSettings: {

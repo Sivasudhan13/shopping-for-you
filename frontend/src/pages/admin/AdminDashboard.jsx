@@ -25,6 +25,7 @@ import {
   LogOut,
   Store,
   ShieldCheck,
+  PartyPopper,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
@@ -43,6 +44,7 @@ const TABS = [
   { id: 'categories', label: 'Categories', icon: FolderTree },
   { id: 'coupons', label: 'Coupons & Banners', icon: Tag },
   { id: 'reviews', label: 'Reviews & Newsletter', icon: MessageSquare },
+  { id: 'celebration', label: 'Celebration', icon: PartyPopper },
   { id: 'settings', label: 'Theme & Store', icon: Settings },
 ];
 
@@ -1634,6 +1636,76 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* CELEBRATION FESTIVAL ANIMATIONS */}
+      {tab === 'celebration' && (
+        <div className="bg-surface rounded-3xl border border-border p-6 shadow-card space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-bold text-text-main flex items-center gap-2">
+                <PartyPopper className="w-5 h-5 text-primary-dark" />
+                Festival &amp; Celebration Mode
+              </h2>
+              <p className="text-xs sm:text-sm text-text-muted mt-0.5">
+                Enable a festival background animation across the storefront, or select None for normal view.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleSaveSettings}
+              className="px-5 py-2.5 rounded-xl bg-primary text-primary-contrast text-xs sm:text-sm font-semibold"
+            >
+              Save Celebration Setting
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { id: 'none', name: 'None (Normal View)', emoji: '✨', desc: 'Clean normal storefront' },
+              { id: 'diwali', name: 'Diwali', emoji: '🪔🚀', desc: 'Rockets, fireworks & diyas' },
+              { id: 'pongal', name: 'Pongal', emoji: '🎋🍯', desc: 'Sugarcane, pot & sunbeams' },
+              { id: 'new-year', name: 'New Year', emoji: '🎊🥳', desc: 'Celebration confetti & sparkles' },
+              { id: 'christmas', name: 'Christmas', emoji: '❄️🎅', desc: 'Snowfall & Santa sleigh' },
+              { id: 'bakrid', name: 'Bakrid / Eid', emoji: '🌙🕌', desc: 'Crescent moon & twinkling stars' },
+              { id: 'easter', name: 'Easter', emoji: '⛪🥚', desc: 'Church, cross & pastel blooms' },
+              { id: 'holi', name: 'Holi', emoji: '🎨🌈', desc: 'Colourful gulal splashes' },
+            ].map((fest) => {
+              const active = (storeForm.appearance?.celebration || 'none') === fest.id;
+              return (
+                <button
+                  key={fest.id}
+                  type="button"
+                  onClick={() => updateAppearance('celebration', fest.id)}
+                  className={`p-4 rounded-2xl border text-left transition-all space-y-2 ${
+                    active
+                      ? 'border-primary bg-secondary-soft/60 ring-2 ring-primary/20'
+                      : 'border-border bg-bg hover:border-primary/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-2xl">{fest.emoji}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        active
+                          ? 'bg-primary text-primary-contrast'
+                          : 'bg-surface text-text-muted border border-border'
+                      }`}
+                    >
+                      {active ? 'Enabled' : 'Enable'}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="font-display font-bold text-sm text-text-main">
+                      {fest.name}
+                    </p>
+                    <p className="text-[11px] text-text-muted">{fest.desc}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* SETTINGS & THEME */}
       {tab === 'settings' && (
         <div className="space-y-6">
@@ -1680,26 +1752,34 @@ export default function AdminDashboard() {
 
                 <div>
                   <label className="text-xs font-bold text-text-muted block mb-2">
-                    Product Card Shape
+                    Product Card Shape (8 Choices)
                   </label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { id: 'sharp', label: 'Sharp' },
-                      { id: 'soft', label: 'Soft' },
-                      { id: 'rounded', label: 'Rounded' },
-                      { id: 'pill', label: 'Extra Round' },
+                      { id: 'square', label: 'Square', radius: '0px' },
+                      { id: 'sharp', label: 'Sharp', radius: '5px' },
+                      { id: 'soft', label: 'Soft', radius: '10px' },
+                      { id: 'rounded', label: 'Rounded', radius: '16px' },
+                      { id: 'smooth', label: 'Smooth', radius: '22px' },
+                      { id: 'pill', label: 'Extra Round', radius: '28px' },
+                      { id: 'leaf', label: 'Leaf', radius: '20px 4px 20px 4px' },
+                      { id: 'arch', label: 'Arch', radius: '22px 22px 6px 6px' },
                     ].map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
                         onClick={() => updateAppearance('cardShape', opt.id)}
-                        className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                        className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors flex items-center gap-2 ${
                           (storeForm.appearance?.cardShape || 'rounded') === opt.id
                             ? 'border-primary bg-secondary-soft/60 text-primary-dark'
                             : 'border-border bg-bg text-text-main'
                         }`}
                       >
-                        {opt.label}
+                        <span
+                          className="w-4 h-4 border-2 border-primary-dark shrink-0"
+                          style={{ borderRadius: opt.radius }}
+                        />
+                        <span className="truncate">{opt.label}</span>
                       </button>
                     ))}
                   </div>
@@ -1707,26 +1787,34 @@ export default function AdminDashboard() {
 
                 <div>
                   <label className="text-xs font-bold text-text-muted block mb-2">
-                    Category Card Shape
+                    Category Card Shape (8 Choices)
                   </label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { id: 'sharp', label: 'Sharp' },
-                      { id: 'soft', label: 'Soft' },
-                      { id: 'rounded', label: 'Rounded' },
-                      { id: 'circle', label: 'Circle' },
+                      { id: 'square', label: 'Square', radius: '0px' },
+                      { id: 'sharp', label: 'Sharp', radius: '5px' },
+                      { id: 'soft', label: 'Soft', radius: '10px' },
+                      { id: 'rounded', label: 'Rounded', radius: '16px' },
+                      { id: 'smooth', label: 'Smooth', radius: '22px' },
+                      { id: 'pill', label: 'Extra Round', radius: '28px' },
+                      { id: 'leaf', label: 'Leaf', radius: '20px 4px 20px 4px' },
+                      { id: 'circle', label: 'Circle', radius: '9999px' },
                     ].map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
                         onClick={() => updateAppearance('categoryShape', opt.id)}
-                        className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                        className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors flex items-center gap-2 ${
                           (storeForm.appearance?.categoryShape || 'rounded') === opt.id
                             ? 'border-primary bg-secondary-soft/60 text-primary-dark'
                             : 'border-border bg-bg text-text-main'
                         }`}
                       >
-                        {opt.label}
+                        <span
+                          className="w-4 h-4 border-2 border-primary-dark shrink-0"
+                          style={{ borderRadius: opt.radius }}
+                        />
+                        <span className="truncate">{opt.label}</span>
                       </button>
                     ))}
                   </div>

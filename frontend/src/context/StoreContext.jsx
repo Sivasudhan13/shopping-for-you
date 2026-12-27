@@ -21,10 +21,14 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     const shapeMap = {
-      sharp: '0.25rem',
+      square: '0px',
+      sharp: '0.35rem',
       soft: '0.75rem',
       rounded: '1.15rem',
-      pill: '1.75rem',
+      smooth: '1.5rem',
+      pill: '2rem',
+      leaf: '1.75rem 0.35rem 1.75rem 0.35rem',
+      arch: '1.85rem 1.85rem 0.5rem 0.5rem',
       circle: '9999px',
     };
     const shape = settings?.appearance?.cardShape || 'rounded';

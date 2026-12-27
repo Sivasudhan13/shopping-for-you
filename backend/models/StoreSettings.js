@@ -40,13 +40,18 @@ const storeSettingsSchema = new mongoose.Schema(
       },
       cardShape: {
         type: String,
-        enum: ['sharp', 'soft', 'rounded', 'pill'],
+        enum: ['square', 'sharp', 'soft', 'rounded', 'smooth', 'pill', 'leaf', 'arch'],
         default: 'rounded',
       },
       categoryShape: {
         type: String,
-        enum: ['sharp', 'soft', 'rounded', 'circle'],
+        enum: ['square', 'sharp', 'soft', 'rounded', 'smooth', 'pill', 'leaf', 'circle'],
         default: 'rounded',
+      },
+      celebration: {
+        type: String,
+        enum: ['none', 'diwali', 'pongal', 'new-year', 'christmas', 'bakrid', 'easter', 'holi'],
+        default: 'none',
       },
       showDecorativeAnimations: {
         type: Boolean,
