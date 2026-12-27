@@ -65,6 +65,7 @@ export default function ReelEmbedModal({ reel, onClose }) {
               <iframe
                 src={embedUrl}
                 title={reel.title}
+                sandbox="allow-scripts allow-same-origin allow-presentation"
                 className="w-full h-full border-0"
                 allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                 allowFullScreen

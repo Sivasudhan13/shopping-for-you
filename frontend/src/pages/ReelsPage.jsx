@@ -56,9 +56,10 @@ export default function ReelsPage() {
                   />
                 ) : embedUrl ? (
                   <iframe
-                    src={embedUrl}
+                    src={`${embedUrl}?muted=1`}
                     title={reel.title}
                     loading="lazy"
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
                     className="w-full h-full border-0 bg-black"
                     allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                     allowFullScreen
