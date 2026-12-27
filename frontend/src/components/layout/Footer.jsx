@@ -153,7 +153,7 @@ export default function Footer() {
 
         <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted">
           <p>
-            © {new Date().getFullYear()} SHOPPING FOR YOU (
+            © 2027 SHOPPING FOR YOU (
             {settings?.instagramHandle || '@shopping_for_you_001'}). All rights
             reserved.
           </p>
