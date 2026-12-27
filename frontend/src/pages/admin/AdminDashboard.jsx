@@ -27,10 +27,12 @@ import {
   ShieldCheck,
   PartyPopper,
   Heart,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import ThemeSelector from '../../components/common/ThemeSelector';
+import AdminCatalogueView from './AdminCatalogueView';
 import api from '../../services/api';
 
 const TABS = [
@@ -48,6 +50,7 @@ const TABS = [
   { id: 'reviews', label: 'Reviews & Newsletter', icon: MessageSquare },
   { id: 'celebration', label: 'Celebration', icon: PartyPopper },
   { id: 'settings', label: 'Theme & Store', icon: Settings },
+  { id: 'catalogue', label: 'Catalogue', icon: BookOpen },
 ];
 
 export default function AdminDashboard() {
@@ -1923,6 +1926,9 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* ADMIN-ONLY PLATFORM CATALOGUE */}
+      {tab === 'catalogue' && <AdminCatalogueView />}
 
       {/* CELEBRATION FESTIVAL ANIMATIONS */}
       {tab === 'celebration' && (
