@@ -44,24 +44,38 @@ const PRICE_COLLECTIONS = [
 function ProductSectionTrack({ items, onQuickView }) {
   if (!items || items.length === 0) return null;
 
-  // Group into chunks of 4 for mobile 2x2 horizontal swipe pages
+  // Group into balanced chunks of 4 for mobile 2x2 horizontal swipe pages
   const mobileChunks = [];
-  for (let i = 0; i < items.length; i += 4) {
-    mobileChunks.push(items.slice(i, i + 4));
+  if (items.length <= 4) {
+    mobileChunks.push(items);
+  } else {
+    for (let i = 0; i < items.length; i += 4) {
+      const slice = items.slice(i, i + 4);
+      // Fill remaining slots so the final swipe slide stays a balanced 4-card 2x2 grid
+      let fillIdx = 0;
+      while (slice.length < 4) {
+        slice.push(items[fillIdx % items.length]);
+        fillIdx += 1;
+      }
+      mobileChunks.push(slice);
+    }
   }
 
   return (
     <>
       {/* Mobile: 4 products (2x2) per horizontal swipe */}
-      <div className="sm:hidden flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 no-scrollbar">
+      <div
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        className="sm:hidden flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 no-scrollbar touch-pan-x"
+      >
         {mobileChunks.map((chunk, idx) => (
           <div
             key={idx}
             className="w-[90vw] shrink-0 snap-start grid grid-cols-2 gap-2.5"
           >
-            {chunk.map((product) => (
+            {chunk.map((product, pIdx) => (
               <ProductCard
-                key={product._id}
+                key={`${product._id}-${idx}-${pIdx}`}
                 product={product}
                 onQuickView={onQuickView}
               />
@@ -71,7 +85,10 @@ function ProductSectionTrack({ items, onQuickView }) {
       </div>
 
       {/* Tablet & Desktop: smooth horizontal card scroll */}
-      <div className="hidden sm:flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar">
+      <div
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        className="hidden sm:flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar touch-pan-x"
+      >
         {items.map((product) => (
           <div
             key={product._id}

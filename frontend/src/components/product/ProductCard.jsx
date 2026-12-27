@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Eye } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 
@@ -22,14 +21,9 @@ export default function ProductCard({ product, onQuickView }) {
   const inStock = Number(product.stock ?? 0) > 0;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -4 }}
-      viewport={{ once: true, margin: '-30px' }}
-      transition={{ duration: 0.25 }}
+    <article
       style={{ borderRadius: 'var(--card-radius, 1rem)' }}
-      className="group bg-surface border border-border overflow-hidden shadow-card hover:shadow-soft transition-all flex flex-col h-full"
+      className="group bg-surface border border-border overflow-hidden shadow-card hover:shadow-soft hover:-translate-y-1 transition-all duration-200 flex flex-col h-full"
     >
       <div className="relative aspect-[4/4.6] bg-bg overflow-hidden">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
@@ -137,6 +131,6 @@ export default function ProductCard({ product, onQuickView }) {
           </button>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
