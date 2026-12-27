@@ -18,6 +18,7 @@ const CartPage = lazy(() => import('./pages/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
+const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const StaticPage = lazy(() => import('./pages/StaticPage'));
 const InvoicePage = lazy(() => import('./pages/InvoicePage'));
@@ -63,6 +64,7 @@ export default function App() {
                             <Route path="/checkout" element={<CheckoutPage />} />
                             <Route path="/login" element={<AuthPage />} />
                             <Route path="/account" element={<AccountPage />} />
+                            <Route path="/track-order" element={<TrackOrderPage />} />
                             <Route path="/about" element={<AboutPage />} />
                             <Route path="/contact" element={<StaticPage pageKey="contact" />} />
                             <Route path="/policy/privacy" element={<StaticPage pageKey="privacy" />} />

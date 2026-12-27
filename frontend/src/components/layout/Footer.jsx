@@ -109,8 +109,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/track-order" className="hover:text-primary-dark">
+                  Track Order
+                </Link>
+              </li>
+              <li>
                 <Link to="/account" className="hover:text-primary-dark">
-                  My Orders & Account
+                  My Orders &amp; Account
                 </Link>
               </li>
             </ul>

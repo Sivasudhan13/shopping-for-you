@@ -121,11 +121,25 @@ export default function AccountPage() {
                     <span>Status: {ord.orderStatus}</span>
                     <span>Payment: {ord.paymentStatus}</span>
                   </div>
-                  {ord.trackingNumber && (
-                    <p className="text-xs text-text-main">
-                      Tracking: {ord.trackingProvider} — {ord.trackingNumber}
-                    </p>
-                  )}
+                  <div className="flex items-center justify-between pt-1">
+                    {ord.trackingNumber ? (
+                      <p className="text-xs text-text-main">
+                        Tracking: {ord.trackingProvider} — {ord.trackingNumber}
+                      </p>
+                    ) : (
+                      <span className="text-xs text-text-muted">
+                        Pending dispatch
+                      </span>
+                    )}
+                    <Link
+                      to={`/track-order?orderNumber=${encodeURIComponent(
+                        ord.orderNumber
+                      )}&contact=${encodeURIComponent(user.email)}`}
+                      className="text-xs font-bold text-primary-dark hover:underline"
+                    >
+                      Track Order →
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>

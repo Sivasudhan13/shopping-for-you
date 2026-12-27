@@ -106,6 +106,12 @@ exports.createOrder = async (req, res, next) => {
       discount,
       shippingCost,
       total,
+      statusHistory: [
+        {
+          status: paymentMethod === 'cod' ? 'confirmed' : 'pending',
+          note: paymentMethod === 'cod' ? 'Order placed (COD)' : 'Order created, awaiting payment',
+        },
+      ],
     });
 
     if (paymentMethod === 'cod') {
@@ -190,20 +196,81 @@ exports.adminGetOrders = async (req, res, next) => {
   }
 };
 
+exports.trackOrder = async (req, res, next) => {
+  try {
+    const orderNumber = String(req.query.orderNumber || '').trim().toUpperCase();
+    const contact = String(req.query.contact || '').trim().toLowerCase();
+
+    if (!orderNumber || !contact) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order Number and registered Phone or Email are required.',
+      });
+    }
+
+    const order = await Order.findOne({ orderNumber }).lean();
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found. Please check your Order Number.',
+      });
+    }
+
+    const cleanPhone = (order.customer?.phone || '').replace(/\D/g, '');
+    const cleanContactPhone = contact.replace(/\D/g, '');
+    const emailMatch = (order.customer?.email || '').toLowerCase() === contact;
+    const phoneMatch =
+      cleanContactPhone.length >= 6 && cleanPhone.endsWith(cleanContactPhone.slice(-10));
+
+    if (!emailMatch && !phoneMatch) {
+      return res.status(403).json({
+        success: false,
+        message: 'Phone number or email does not match this order.',
+      });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus,
+        shippingMethod: order.shippingMethod,
+        trackingProvider: order.trackingProvider,
+        trackingNumber: order.trackingNumber,
+        statusNote: order.statusNote,
+        statusHistory: order.statusHistory || [],
+        items: order.items,
+        total: order.total,
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.adminUpdateOrder = async (req, res, next) => {
   try {
-    const { orderStatus, paymentStatus, trackingNumber, trackingProvider } = req.body;
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      {
-        ...(orderStatus ? { orderStatus } : {}),
-        ...(paymentStatus ? { paymentStatus } : {}),
-        ...(trackingNumber !== undefined ? { trackingNumber } : {}),
-        ...(trackingProvider !== undefined ? { trackingProvider } : {}),
-      },
-      { new: true }
-    );
+    const { orderStatus, paymentStatus, trackingNumber, trackingProvider, statusNote } = req.body;
+    const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+
+    if (orderStatus && orderStatus !== order.orderStatus) {
+      order.orderStatus = orderStatus;
+      order.statusHistory.push({
+        status: orderStatus,
+        note: statusNote || `Status updated to ${orderStatus}`,
+      });
+    }
+    if (paymentStatus) order.paymentStatus = paymentStatus;
+    if (trackingNumber !== undefined) order.trackingNumber = trackingNumber;
+    if (trackingProvider !== undefined) order.trackingProvider = trackingProvider;
+    if (statusNote !== undefined) order.statusNote = statusNote;
+
+    await order.save();
     res.json({ success: true, data: order });
   } catch (err) {
     next(err);

@@ -51,6 +51,14 @@ const orderSchema = new mongoose.Schema(
     razorpaySignature: { type: String, default: '' },
     trackingNumber: { type: String, default: '' },
     trackingProvider: { type: String, default: '' },
+    statusNote: { type: String, default: '' },
+    statusHistory: [
+      {
+        status: { type: String },
+        note: { type: String, default: '' },
+        updatedAt: { type: Date, default: Date.now },
+      },
+    ],
     couponCode: { type: String, default: '' },
     subtotal: { type: Number, required: true, min: 0 },
     discount: { type: Number, default: 0, min: 0 },

@@ -213,12 +213,24 @@ export default function CheckoutPage() {
             Total Paid / Payable: ₹{confirmedOrder.total} (
             {confirmedOrder.paymentMethod.toUpperCase()})
           </p>
-          <Link
-            to="/shop"
-            className="inline-block px-6 py-3 rounded-full bg-primary text-primary-contrast text-sm font-semibold"
-          >
-            Continue Shopping
-          </Link>
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <Link
+              to={`/track-order?orderNumber=${encodeURIComponent(
+                confirmedOrder.orderNumber
+              )}&contact=${encodeURIComponent(
+                confirmedOrder.customer?.phone || confirmedOrder.customer?.email || ''
+              )}`}
+              className="px-6 py-3 rounded-full bg-secondary-soft text-primary-dark text-sm font-semibold"
+            >
+              Track This Order
+            </Link>
+            <Link
+              to="/shop"
+              className="px-6 py-3 rounded-full bg-primary text-primary-contrast text-sm font-semibold"
+            >
+              Continue Shopping
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

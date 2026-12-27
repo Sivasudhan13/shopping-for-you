@@ -53,6 +53,7 @@ router.post('/wishlist/toggle', protect, cwCtrl.toggleWishlist);
 // Orders & Payments
 router.post('/orders', optionalAuth, orderCtrl.createOrder);
 router.post('/orders/verify-payment', optionalAuth, orderCtrl.verifyRazorpayPayment);
+router.get('/orders/track', orderCtrl.trackOrder);
 router.get('/orders/my', protect, orderCtrl.getMyOrders);
 router.get('/admin/orders', protect, authorize('admin'), orderCtrl.adminGetOrders);
 router.put('/admin/orders/:id', protect, authorize('admin'), orderCtrl.adminUpdateOrder);

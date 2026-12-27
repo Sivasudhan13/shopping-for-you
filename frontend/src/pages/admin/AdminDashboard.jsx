@@ -58,6 +58,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [orderFilter, setOrderFilter] = useState('all');
   const [reels, setReels] = useState([]);
   const [coupons, setCoupons] = useState([]);
   const [banners, setBanners] = useState([]);
@@ -1238,62 +1239,188 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* ORDERS */}
+      {/* ORDERS & TRACKING MANAGEMENT */}
       {tab === 'orders' && (
-        <div className="bg-surface rounded-3xl border border-border p-5 shadow-card space-y-4">
-          <h2 className="font-display text-lg font-bold">
-            Orders ({orders.length})
-          </h2>
-          {orders.length === 0 ? (
-            <p className="text-sm text-text-muted">No orders recorded yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {orders.map((ord) => (
-                <div
-                  key={ord._id}
-                  className="p-4 rounded-2xl bg-bg border border-border flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm"
+        <div className="space-y-5">
+          {/* Pending & Stage Summary */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {[
+              { id: 'pending', label: 'Pending', color: 'text-amber-600' },
+              { id: 'confirmed', label: 'Confirmed', color: 'text-sky-600' },
+              { id: 'packed', label: 'Packed', color: 'text-violet-600' },
+              { id: 'shipped', label: 'Shipped', color: 'text-primary-dark' },
+              { id: 'delivered', label: 'Delivered', color: 'text-emerald-600' },
+            ].map((st) => {
+              const count = orders.filter((o) => o.orderStatus === st.id).length;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() =>
+                    setOrderFilter((prev) => (prev === st.id ? 'all' : st.id))
+                  }
+                  className={`p-4 rounded-2xl border text-left transition-all ${
+                    orderFilter === st.id
+                      ? 'border-primary bg-secondary-soft/50'
+                      : 'border-border bg-surface shadow-card'
+                  }`}
                 >
-                  <div>
-                    <p className="font-bold">
-                      {ord.orderNumber} — ₹{ord.total}
-                    </p>
-                    <p className="text-xs text-text-muted">
-                      {ord.customer?.name} ({ord.customer?.phone}) •{' '}
-                      {ord.shippingAddress?.city}, {ord.shippingAddress?.pincode}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={ord.orderStatus}
-                      onChange={(e) =>
-                        handleUpdateOrder(ord._id, { orderStatus: e.target.value })
-                      }
-                      className="px-3 py-1.5 rounded-xl bg-surface border border-border text-xs"
+                  <p className="text-xs text-text-muted">{st.label}</p>
+                  <p className={`font-display text-2xl font-extrabold mt-0.5 ${st.color}`}>
+                    {count}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="bg-surface rounded-3xl border border-border p-5 shadow-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-lg font-bold">
+                Orders ({orders.filter((o) => orderFilter === 'all' || o.orderStatus === orderFilter).length})
+              </h2>
+              <div className="flex flex-wrap gap-1.5">
+                {['all', 'pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'].map(
+                  (f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setOrderFilter(f)}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold capitalize border ${
+                        orderFilter === f
+                          ? 'bg-primary text-primary-contrast border-primary'
+                          : 'bg-bg text-text-main border-border'
+                      }`}
                     >
-                      <option value="pending">Pending</option>
-                      <option value="confirmed">Confirmed</option>
-                      <option value="packed">Packed</option>
-                      <option value="shipped">Shipped</option>
-                      <option value="delivered">Delivered</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
-                    <select
-                      value={ord.paymentStatus}
-                      onChange={(e) =>
-                        handleUpdateOrder(ord._id, { paymentStatus: e.target.value })
-                      }
-                      className="px-3 py-1.5 rounded-xl bg-surface border border-border text-xs"
-                    >
-                      <option value="pending">Payment Pending</option>
-                      <option value="paid">Paid</option>
-                      <option value="failed">Failed</option>
-                      <option value="refunded">Refunded</option>
-                    </select>
-                  </div>
-                </div>
-              ))}
+                      {f}
+                    </button>
+                  )
+                )}
+              </div>
             </div>
-          )}
+
+            {orders.filter((o) => orderFilter === 'all' || o.orderStatus === orderFilter).length === 0 ? (
+              <p className="text-sm text-text-muted">No orders match this filter.</p>
+            ) : (
+              <div className="space-y-4">
+                {orders
+                  .filter((o) => orderFilter === 'all' || o.orderStatus === orderFilter)
+                  .map((ord) => {
+                    const trackUrl = `${window.location.origin}/track-order?orderNumber=${encodeURIComponent(
+                      ord.orderNumber
+                    )}&contact=${encodeURIComponent(ord.customer?.phone || ord.customer?.email || '')}`;
+                    return (
+                      <div
+                        key={ord._id}
+                        className="p-4 rounded-2xl bg-bg border border-border space-y-3 text-sm"
+                      >
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                          <div>
+                            <p className="font-bold">
+                              {ord.orderNumber} — ₹{ord.total}{' '}
+                              <span className="ml-2 px-2 py-0.5 rounded-full bg-surface border border-border text-[11px] uppercase">
+                                {ord.orderStatus}
+                              </span>
+                            </p>
+                            <p className="text-xs text-text-muted mt-0.5">
+                              {ord.customer?.name} ({ord.customer?.phone}) •{' '}
+                              {ord.shippingAddress?.city}, {ord.shippingAddress?.pincode}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <select
+                              value={ord.orderStatus}
+                              onChange={(e) =>
+                                handleUpdateOrder(ord._id, { orderStatus: e.target.value })
+                              }
+                              className="px-3 py-1.5 rounded-xl bg-surface border border-border text-xs font-semibold"
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="confirmed">Confirmed</option>
+                              <option value="packed">Packed</option>
+                              <option value="shipped">Shipped</option>
+                              <option value="delivered">Delivered</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                            <select
+                              value={ord.paymentStatus}
+                              onChange={(e) =>
+                                handleUpdateOrder(ord._id, { paymentStatus: e.target.value })
+                              }
+                              className="px-3 py-1.5 rounded-xl bg-surface border border-border text-xs font-semibold"
+                            >
+                              <option value="pending">Payment Pending</option>
+                              <option value="paid">Paid</option>
+                              <option value="failed">Failed</option>
+                              <option value="refunded">Refunded</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openWhatsAppWithPhone(
+                                  ord.customer?.phone,
+                                  `Hi ${ord.customer?.name}! Update on your SHOPPING FOR YOU order ${ord.orderNumber}:\nStatus: ${ord.orderStatus.toUpperCase()}${
+                                    ord.trackingNumber
+                                      ? `\nTracking: ${ord.trackingProvider || 'Courier'} - ${ord.trackingNumber}`
+                                      : ''
+                                  }\nTrack live here: ${trackUrl}`
+                                )
+                              }
+                              className="px-3 py-1.5 rounded-xl bg-[#25D366] text-white text-xs font-semibold inline-flex items-center gap-1"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" /> Notify on WhatsApp
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Tracking Provider, Tracking ID & Status Note */}
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const fd = new FormData(e.currentTarget);
+                            handleUpdateOrder(ord._id, {
+                              trackingProvider: fd.get('trackingProvider'),
+                              trackingNumber: fd.get('trackingNumber'),
+                              statusNote: fd.get('statusNote'),
+                            });
+                          }}
+                          className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-border"
+                        >
+                          <input
+                            type="text"
+                            name="trackingProvider"
+                            defaultValue={ord.trackingProvider || ''}
+                            placeholder="Courier (e.g. Delhivery)"
+                            className="px-3 py-1.5 rounded-xl bg-surface border border-border text-xs"
+                          />
+                          <input
+                            type="text"
+                            name="trackingNumber"
+                            defaultValue={ord.trackingNumber || ''}
+                            placeholder="Tracking Number"
+                            className="px-3 py-1.5 rounded-xl bg-surface border border-border text-xs"
+                          />
+                          <input
+                            type="text"
+                            name="statusNote"
+                            defaultValue={ord.statusNote || ''}
+                            placeholder="Order update note..."
+                            className="px-3 py-1.5 rounded-xl bg-surface border border-border text-xs"
+                          />
+                          <button
+                            type="submit"
+                            className="px-3 py-1.5 rounded-xl bg-primary text-primary-contrast text-xs font-semibold"
+                          >
+                            Save Tracking Info
+                          </button>
+                        </form>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
