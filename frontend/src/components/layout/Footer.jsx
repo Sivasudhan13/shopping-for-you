@@ -157,7 +157,12 @@ export default function Footer() {
             {settings?.instagramHandle || '@shopping_for_you_001'}). All rights
             reserved.
           </p>
-          <p>Watch It. Love It. Shop It.</p>
+          <p>
+            Watch It. Love It. Shop It. •{' '}
+            <span className="font-semibold text-text-main">
+              Developed by In My Solution
+            </span>
+          </p>
         </div>
       </div>
     </footer>
